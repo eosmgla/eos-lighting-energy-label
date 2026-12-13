@@ -1,0 +1,3 @@
+# Pre-hook chase — latest edit
+
+Use `assets/new-footage/pre-hook-chase-90.mp4` (Drive `90.mp4`, 00:10.000 to EOF, 4.848 seconds, vertical 1080×1920). Insert it immediately BEFORE the existing hook in the current Claude review edit, not instead of it and not after it. Keep its natural sound and «استنّى!» audible. Cut on the stop/arrival; trim only overlap at the join if the action repeats. Keep the existing seller call, bulb pop, story VO, label and branded end card. If maintaining the 50-second runtime, take the extra time from redundant later beats, not narration, verification, or end QR hold. Export a new review version; do not overwrite, merge or publish the current review.
