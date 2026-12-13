@@ -100,6 +100,17 @@ def wrap(d, text, f, maxw):
 label = Image.open(ROOT + "/Screenshot_2026-12-13-13-46-53-819_cn.wps.moffice_eng~2.jpg").convert("RGB")
 LW, LH = label.size
 page = Image.open(PAGE).convert("RGB")
+# blur the manufacturer's data and every number on the page (field names stay readable)
+PAGE_BLUR = [(470, 1240, 765, 1305),    # company name
+             (110, 1365, 840, 1432), (860, 1432, 990, 1498),   # address (two lines)
+             (600, 1560, 825, 1625),    # phone
+             (605, 1690, 830, 1755),    # fax
+             (280, 1815, 660, 1885),    # website
+             (435, 1945, 730, 2010),    # tax number
+             (440, 3212, 710, 3280)]    # brand value
+for _b in PAGE_BLUR:
+    _c = page.crop(_b); _c = _c.resize((max(1, _c.width // 10), max(1, _c.height // 10)), Image.BILINEAR).resize(_c.size, Image.BILINEAR)
+    page.paste(_c.filter(ImageFilter.GaussianBlur(10)), _b[:2])
 eos_logo = Image.open(ROOT + "/assets/branding/48774(1).png").convert("RGB")
 min_logo = Image.open(ROOT + "/assets/branding/52986.jpg").convert("RGB")
 cart_frames = sorted(glob.glob(CART + "/*.png"))
@@ -276,10 +287,13 @@ def page_insert(t):
         top = min(top, PAGE_BOTTOM_LIMIT - (1560 - 60) * 1080 / 820)
         crop_h = int((1560 - 60) * 1080 / 820)
         scr = Image.new("RGB", (820, 1560), (250, 251, 253)); sd = ImageDraw.Draw(scr)
-        sd.text((24, 18), "eos.org.eg/ar/EnergyEfficiency/productDetails/7839", font=F_URL, fill=(70, 78, 90))
+        pre = "eos.org.eg/ar/EnergyEfficiency/productDetails/"
+        sd.text((24, 18), pre + "7839", font=F_URL, fill=(70, 78, 90))
+        ux = 24 + int(sd.textlength(pre, font=F_URL)); box = (ux - 4, 10, ux + int(sd.textlength("7839", font=F_URL)) + 6, 52)
+        scr.paste(scr.crop(box).filter(ImageFilter.GaussianBlur(7)), box[:2])
         scr.paste(page.crop((0, int(top), 1080, int(top) + crop_h)).resize((820, 1500), Image.LANCZOS), (0, 60))
         sd = ImageDraw.Draw(scr, "RGBA"); k = 820 / 1080
-        for r, tt in ((P_BRAND, T_BAYANAT), (P_MODEL, T_BAYANAT + 0.6)):
+        for r, tt in ((P_MODEL, T_BAYANAT + 0.6),):
             a = ease((t - tt) / 0.3)
             if a > 0: sd.rounded_rectangle([r[0] * k - 8, (r[1] - top) * k + 60 - 8, r[2] * k + 8, (r[3] - top) * k + 60 + 8], 14, outline=AMBER + (int(255 * a),), width=6)
         m = Image.new("L", (820, 1560), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 819, 1559], 44, fill=255)
@@ -297,7 +311,6 @@ def page_insert(t):
         d.line([bx + crop.width + 58, by + 52, bx + crop.width + 76, by + 70, bx + crop.width + 104, by + 34], fill=WHITE + (A,), width=9)
         top_final = PAGE_BOTTOM_LIMIT - (1560 - 60) * 1080 / 820
         my = 850 - 666 + ((P_MODEL[1] - top_final) * 820 / 1080 + 60) * 700 / 820
-        d.line([540, by + crop.height + 22, 540, my - 14], fill=GREEN + (A,), width=6)
     return img
 
 
