@@ -69,6 +69,12 @@ SUBS = [
     (at("F", 35.60), at("F", 38.34) + 0.2, "قبل ما تشتري لمبة، اطلب تشوف بطاقتها."),
 ]
 TITLES = [(T_KOLLO, 18.10, "كام مرة هتشتريها؟"), (S_LABEL[0] + 0.25, S_LABEL[1], "بصّ على البطاقة")]
+# on-screen text style: no commas, no full stop at the end, no shadda
+def clean(x):
+    x = x.replace("\u0651", "").replace("،", "").replace(",", "")
+    x = " ".join(x.split()); return x.rstrip(".").rstrip()
+SUBS = [(a, b, clean(x)) for a, b, x in SUBS]
+TITLES = [(a, b, clean(x)) for a, b, x in TITLES]
 
 # ---------- helpers ----------
 NAVY = (11, 37, 69); AMBER = (255, 159, 28); GREEN = (22, 150, 80); WHITE = (255, 255, 255); BG = (238, 243, 248)

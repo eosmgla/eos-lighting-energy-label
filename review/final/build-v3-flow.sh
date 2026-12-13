@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 R=../..
 HOOK=$R/assets/new-footage/hook.mp4
 VO=$R/assets/voiceover/v3/lamp_energy_card_vo.wav
-OUT=lamp-awareness-50s-v3-flow.mp4
+OUT=${OUT:-lamp-awareness-50s-v3-flow.mp4}
 T=$(mktemp -d)
 ENC="-c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 24"
 
