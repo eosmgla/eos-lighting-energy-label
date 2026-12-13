@@ -1,5 +1,16 @@
 # بريف مونتاج لفيديو اللمبات
 
+## التعديل الأحدث: هوك الفرقعة | نسخة Flow ثانية
+
+هذا القسم مقدَّم على أي خطة سابقة للهوك. اللقطة المرفوعة سابقًا `lamp-hook-new.mp4` تظل مراجعة للنسخة الأولى؛ لا تستخدم الإطفاء العادي منها للنسخة الثانية. لا تبدأ مونتاج النسخة الثانية قبل استلام لقطة Flow الجديدة باسم `assets/new-footage/lamp-hook-pop-v2.mp4`.
+
+- ابدأ بصوت النداء الأصلي المصري من `videoplayback.m4a` من أول فريم. اللقطة مقرّبة ليد الزبون والمفتاح واللمبة. في أول ثانية إلى ثانيتين من المشهد: ضغطة، إضاءة لحظية، ثم فرقعة بصرية قصيرة داخل اللمبة وتنطفئ. زامن لحظة الفرقعة في المونتاج مع عبارة «عشرة جنيه» بحسب توقيت التسجيل الفعلي. اعملها بمونتاج الصوت؛ لا تطلب من Flow تقليد صوت البياع.
+- التأثير تمثيلي، مش اختبار جودة أو دليل على إن منتجًا رخيصًا بعينه ممكن ينفجر. اللمبة سليمة من الخارج، من غير نار فعلية أو زجاج متطاير أو إصابة أو وميض متكرر. يمكن إظهار لمحة ضوء صغيرة داخل جسم اللمبة، ثم الإطفاء. ما تستخدمش أي علامة تجارية في اللقطة.
+- مع رد فعل الزبون، تظهر «وفّرت فيها… ولا هتشتريها تاني؟»، ثم اقطع للبطاقة الأصلية عند الثانية السادسة. لا وقت أو عدّاد مطبوع ولا لوجو منفصل. اختبار MP4 عمودي 1080×1920، عشر ثوانٍ فقط، بدون نشر.
+
+### برومبت Flow | لقطة الفرقعة
+Create a NEW photorealistic live-action vertical 9:16 video, about 6 seconds, in a modest Cairo electrical supplies shop with entirely new people and set. Begin immediately on a tight composition with an adult Egyptian customer's hand on a display light switch and a generic LED bulb clearly visible in the same shot. In the first two seconds the customer presses the switch, the bulb lights up for a fraction of a second, then a brief, small internal pop is suggested by a tiny warm glow INSIDE the bulb as its light cuts out instantly. The bulb remains physically intact, the shop lights stay on, and the customer instinctively pulls his hand slightly back and looks at the bulb with a believable, understated surprise. This is a simulated product-failure moment, not a real experiment. No open flame, no shattered or flying glass, no smoke filling the room, no injury, no repeated flashing. Continue with natural human movement, not a still frame. No readable text, brands, timecodes, price tags, logos, captions, or generated speech. Sound will be added later from the original Egyptian vendor recording. No previous footage or AI recreation of the previous actor.
+
 ## ابدأ هنا: النسخة المعتمدة بعد التصحيح | أول ١٠ ثواني
 
 **ممنوع ظهور أي وقت أو عدّاد أو timecode داخل صورة الفيديو.** كل الأرقام المكتوبة بجوار اللقطات هي توقيتات للمونتير فقط. افحص ملف MP4 بعيدًا عن واجهة المعاينة للتأكد من خلو الصورة من أي توقيت مطبوع. لا تضع شعارًا منفصلًا أو تترًا في تجربة العشر ثواني؛ عند إظهار البطاقة، يظل شعارها الأصلي كما هو، مع جملة الهوك ورسالة البطاقة فقط.
