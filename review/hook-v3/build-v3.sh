@@ -12,6 +12,7 @@ CALL=$R/videoplayback.m4a
 # Measured on hook.mp4:
 #   flash frame = frame 103 (4.292s); Flow's own pop transient at 4.30s (kept, the only Flow audio used)
 #   black 5.125–5.9s; blue frame visible from ~6.0s, about x 240–845, y 485–1420, centre ≈ (542,952)
+# Audio: seller call 0–4.95s only (ends after «بعشرة جنيه»); black + label (5–10s) are silent.
 # Label: enters at frame size (h 935) at 6.0s, eases up to h 1640 by 7.0s so it fully covers the frame, holds to 10s.
 H="if(lt(t\,6)\,935\,935+705*(1-pow(1-min((t-6)/1\,1)\,3)))"
 ffmpeg -v error -y -i "$HOOK" -loop 1 -framerate 24 -t 4 -i "$LABEL" -i "$CALL" -filter_complex "\
@@ -19,8 +20,7 @@ ffmpeg -v error -y -i "$HOOK" -loop 1 -framerate 24 -t 4 -i "$LABEL" -i "$CALL" 
 fade=t=in:st=6.0:d=0.25:alpha=1[card];\
 [0:v][card]overlay=x='(W-w)/2+2':y='952-h/2':eof_action=pass:eval=frame,format=yuv420p[v];\
 [2:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5,aresample=48000,atrim=0:10,asetpts=N/SR/TB,\
-volume='if(lt(t\,4.84)\,1\,if(lt(t\,4.95)\,1-(t-4.84)/0.11\,if(lt(t\,6.25)\,0\,if(lt(t\,6.32)\,(t-6.25)/0.07\,0.85))))':eval=frame,\
-afade=t=out:st=9.94:d=0.06[call];\
+volume='if(lt(t\,4.84)\,1\,if(lt(t\,4.95)\,1-(t-4.84)/0.11\,0))':eval=frame[call];\
 [0:a]atrim=4.28:4.75,asetpts=N/SR/TB,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.005,afade=t=out:st=0.17:d=0.30,\
 volume=0.9,adelay=4280|4280[pop];\
 [call][pop]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89,apad=whole_dur=10,atrim=0:10[a]" \
