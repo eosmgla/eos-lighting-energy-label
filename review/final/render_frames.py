@@ -143,7 +143,7 @@ def gfx_lamps(t):  # 11–20
         bulb(d, x, 190, 110, True)
         text_at(d, (x, 650), "اللمبة " + ("١" if i == 0 else "٢"), F_GFX, NAVY)
     # phase 2: same light amount (lumen)
-    a2 = ease((t - 13.6) / 0.5)
+    a2 = ease((t - 12.6) / 0.5)
     if a2 > 0:
         A = int(255 * a2)
         for x in xs:
@@ -152,10 +152,10 @@ def gfx_lamps(t):  # 11–20
         d.rectangle([515, 738, 565, 746], fill=NAVY + (A,)); d.rectangle([515, 762, 565, 770], fill=NAVY + (A,))
         text_at(d, (540, 850), "كمية النور: لومن", F_GFX, NAVY + (A,))
     # phase 3: compare consumption — one lower
-    a3 = ease((t - 16.6) / 0.5)
+    a3 = ease((t - 17.35) / 0.5)
     if a3 > 0:
         A = int(255 * a3)
-        grow = ease((t - 16.6) / 1.2)
+        grow = ease((t - 17.35) / 1.2)
         text_at(d, (540, 950), "الاستهلاك", F_GFX, NAVY + (A,))
         for x, frac, col in ((300, 0.95, RED), (780, 0.45, GREEN)):
             d.rounded_rectangle([x - 190, 1010, x + 190, 1070], 14, fill=(255, 255, 255, A))
@@ -167,15 +167,15 @@ def gfx_lab(t):  # 38–45, simplified illustration
     img = Image.new("RGBA", (VW, VH), VIEW_BG + (255,)); d = ImageDraw.Draw(img, "RGBA")
     d.rounded_rectangle([340, 40, 740, 110], 20, fill=NAVY + (255,))
     text_at(d, (540, 75), "توضيح مبسّط", F_GFX_S, WHITE)
-    second = t >= 41.5
-    if not second:
+    second = t >= 40.95
+    if second:
         bulb(d, 330, 420, 150, True)
         d.line([330, 520, 330, 640, 700, 640, 700, 560], fill=(70, 70, 75, 255), width=7, joint="curve")
         d.rounded_rectangle([560, 330, 900, 560], 24, fill=(45, 55, 70, 255))
         d.rounded_rectangle([590, 360, 870, 470], 12, fill=(160, 220, 170, 255))
         text_at(d, (730, 415), "وات", F_HEAD, NAVY)
         text_at(d, (730, 515), "عداد القدرة", F_GFX_S, WHITE)
-        text_at(d, (540, 790), "بنقيس اللمبة بتسحب", F_GFX, NAVY)
+        text_at(d, (540, 790), "وبنقيس اللمبة بتسحب", F_GFX, NAVY)
         text_at(d, (540, 860), "كهربا قد إيه", F_GFX, NAVY)
     else:
         d.ellipse([170, 190, 650, 670], fill=(245, 247, 250, 255), outline=(140, 150, 165, 255), width=10)
@@ -186,24 +186,24 @@ def gfx_lab(t):  # 38–45, simplified illustration
         d.rounded_rectangle([745, 360, 955, 450], 12, fill=(255, 226, 140, 255))
         text_at(d, (850, 405), "لومن", F_HEAD, NAVY)
         text_at(d, (850, 495), "مقياس الضوء", F_TAG, WHITE)
-        text_at(d, (540, 790), "وبنقيس اللمبة بتطلّع", F_GFX, NAVY)
+        text_at(d, (540, 790), "بنقيس اللمبة بتطلّع", F_GFX, NAVY)
         text_at(d, (540, 860), "نور قد إيه", F_GFX, NAVY)
     text_at(d, (540, 1020), "حسب المواصفات القياسية", F_GFX_S, (70, 85, 105))
     return img.convert("RGB")
 
 # ---------- captions ----------
 # (start, end, text, needs_recording)
-SUBS = [
-    (5.25, 7.0, "اللمبة طفت؟ قبل ما تشتري غيرها،", True),
-    (7.0, 11.0, "دوّر على بطاقة كفاءة الطاقة.", False),
-    (11.0, 14.2, "عايز نفس النور؟ اللومن بيقولك اللمبة بتنور قد إيه.", True),
-    (14.2, 20.0, "ولو الاتنين نفس كمية النور، قارن استهلاكهم.", True),
-    (20.0, 25.2, "بطاقة كفاءة الطاقة بتوضح مستوى كفاءة المصباح،", False),
-    (25.2, 29.0, "واستهلاك اللمبة لكل ألف ساعة تشغيل. قارن الرقم لو اللمبتين بيدّوك نفس النور.", True),
-    (29.0, 32.7, "امسح الكيو آر كود الموجود على بطاقة كفاءة الطاقة،", False),
-    (32.7, 38.0, "واتأكد من بيانات المنتج على موقع الهيئة المصرية العامة للمواصفات والجودة.", False),
-    (38.0, 45.0, "كفاءة الطاقة، يتم التحقق منها بالاختبارات المعملية طبقًا للمواصفات القياسية.", False),
-    (45.0, 50.0, "قبل ما تدفع: قارن النور، شوف البطاقة، واتأكد من الموديل.", True),
+SUBS = [  # text as spoken in assets/voiceover/vo-0X.wav
+    (5.25, 7.15, "اللمبة طفت؟ هتشتري غيرها؟", False),
+    (7.15, 11.0, "قبل ما تشتري، دوّر على بطاقة كفاءة الطاقة.", False),
+    (11.0, 15.2, "عايز نفس النور؟ اللومن بيقولك اللمبة بتنوّر قد إيه.", False),
+    (15.2, 20.0, "ولو اللمبتين بيدّوك نفس النور، قارن استهلاك الكهربا.", False),
+    (20.0, 24.1, "البطاقة بتورّيك درجة كفاءة اللمبة.", False),
+    (24.1, 29.0, "وهنا استهلاك الكهربا لكل ١٠٠٠ ساعة تشغيل.", False),
+    (29.0, 31.9, "امسح الكود بالموبايل، لما صفحة الهيئة تفتح،", False),
+    (31.9, 38.0, "طابق الماركة ورقم الموديل مع اللي مكتوب على العلبة.", False),
+    (38.0, 45.0, "في معمل الهيئة بنقيس اللمبة بتطلّع نور قد إيه، وبتسحب كهربا قد إيه، حسب المواصفات القياسية.", False),
+    (45.0, 50.0, "قبل ما تدفع: قارن النور، شوف البطاقة، واتأكد من الموديل.", False),
 ]
 HEADS = [(5.25, 11.0, "بصّ على بطاقة كفاءة الطاقة"), (11.0, 20.0, "نفس النور؟ قارن الاستهلاك"),
          (20.0, 29.0, "قارن الاستهلاك عند نفس كمية النور"), (29.0, 38.0, "امسح الكود، وطابق الموديل"),
@@ -249,24 +249,24 @@ def view_at(t):
         hv = lerp(LH * 1.08, 620, u); cx = lerp(LW / 2, 276, u); cy = lerp(LH / 2, 352, u)
         return card_view(cx, cy, hv, [(R_INDICATOR, ease((t - 9.0) / 0.4))])
     if t < 20.0: return gfx_lamps(t)
-    if t < 24.0:  # grade highlighted on the card
+    if t < 24.2:  # grade highlighted on the card
         u = ease((t - 20.0) / 1.6)
         hv = lerp(LH * 1.08, 620, u); cx = lerp(LW / 2, 276, u); cy = lerp(LH / 2, 352, u)
         return card_view(cx, cy, hv, [(R_INDICATOR, ease((t - 21.2) / 0.4))])
-    if t < 26.5:  # consumption block
-        return card_view(271, 1000, 560, [(R_EC_BLOCK, ease((t - 24.3) / 0.4))])
+    if t < 25.45:  # consumption block («وهنا استهلاك الكهربا»)
+        return card_view(271, 1000, 560, [(R_EC_BLOCK, ease((t - 24.35) / 0.4))])
     if t < 29.0:  # cut closer on "per 1000 h"
-        u = ease((t - 26.5) / 1.2)
-        return card_view(lerp(392, 390, u), 1028, lerp(300, 280, u), [(R_EC_1000, ease((t - 26.7) / 0.4))])
-    if t < 31.5:  # zoom to the original QR, tap
-        u = ease((t - 29.0) / 1.1)
+        u = ease((t - 25.45) / 1.2)
+        return card_view(lerp(392, 390, u), 1028, lerp(300, 280, u), [(R_EC_1000, ease((t - 25.6) / 0.4))])
+    if t < 30.9:  # zoom to the original QR, tap («امسح الكود»)
+        u = ease((t - 29.0) / 0.8)
         hv = lerp(LH * 1.08, 300, u); cx = lerp(LW / 2, 431, u); cy = lerp(LH / 2, 140, u)
-        ph = (t - 30.3) / 0.9
+        ph = (t - 29.85) / 0.9
         return card_view(cx, cy, hv, ripple=(431, 105, ph) if 0 <= ph <= 1.3 else None)
     if t < 38.0:  # real capture of the EOS product page, scroll to brand/model
-        u = ease((t - 31.6) / 2.6)
+        u = ease((t - 30.95) / 1.3)
         top = lerp(0, PAGE_BOTTOM_LIMIT - (VH - 64), u)
-        return page_view(top, [(P_BRAND, ease((t - 34.6) / 0.4)), (P_MODEL, ease((t - 35.6) / 0.4))])
+        return page_view(top, [(P_BRAND, ease((t - 32.3) / 0.35)), (P_MODEL, ease((t - 33.1) / 0.35))])
     if t < 45.0: return gfx_lab(t)
     return None
 
@@ -281,7 +281,7 @@ def end_frame(t):
     img.paste(card, (cx0, cy0))
     verbs = ["قارن النور", "شوف البطاقة", "اتأكد من الموديل"]
     for i, v in enumerate(verbs):
-        a = ease((t - (45.4 + 0.9 * i)) / 0.35)
+        a = ease((t - (46.25, 47.2, 48.3)[i]) / 0.3)
         if a <= 0: continue
         A = int(255 * a); y = 560 + i * 250
         d.rounded_rectangle([540, y - 75, 1040, y + 75], 26, fill=NAVY + (A,))
