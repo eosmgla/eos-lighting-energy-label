@@ -1,5 +1,23 @@
 # بريف مونتاج لفيديو اللمبات
 
+## أحدث تعديل معتمد للهوك: لمبة LED بيضا، التشغيل التاني، ثم الشمعة
+
+هذا القسم يسبق كل النسخ تحته. جهّز المشهدين في Flow كلقطة فيديو جديدة، ولا تستخدم أي مناظر قديمة. للأصول الجديدة: `assets/new-footage/lamp-hook-pop-v2.mp4` و`assets/new-footage/candle-reveal-v2.mp4`. لا تفترض وجودهما قبل التحقق؛ وإذا كانا ناقصين لا تمنتج النسخة الجديدة ببدائل.
+
+- من أول فريم نِدا البياع المصري الأصلي من `videoplayback.m4a`. استخدم «١٢ وات» و«عشرة جنيه» فقط إن كانت مسموعة في التسجيل، لا تولّدها ولا تحوّلها لسعر سوق مؤكد. في الصورة: لمبة LED بيضا تنور طبيعي، تطفي طبيعي، ثم تفشل في التشغيل التاني بومضة بيضا واحدة وخيط دخان وتمثيل إظلام الشاشة. لا ومضة برتقالية.
+- بعد قطع قصير للسواد، تظهر شمعة لثانية أو ثانيتين. اعمل قطعًا بصريًا من شكل لهيب الشمعة إلى لمبة مع صورة البطاقة الأصلية؛ لا تولّد البطاقة أو شعارها. اجعل البطاقة مقروءة نحو ٣ ثوانٍ في نهاية اختبار الـ١٠ ثواني. لو استخدمت العنوان، اكتب «قبل ما تشتري، بص على بطاقة كفاءة الطاقة» في المونتاج، ولا تعرض أي توقيت أو عدّاد.
+- فلو يولّد الصورة فقط. اكتم أي صوت مولّد وركّب التسجيل الأصلي والفرقعة في المونتاج. المشاهد تمثيلية؛ لا ننسب العطل للسعر أو لعلامة تجارية بعينها ولا نعرضه كأنه اختبار حقيقي. MP4 1080×1920 للمراجعة فقط؛ لا نشر.
+
+### البرومبتان الجاهزان لفلو
+
+لقطة ١ لفلو: اللمبة البيضا تتحرق في التشغيل التاني
+
+Create a silent 5-second photorealistic live-action video, vertical 9:16. Tight close-up of a plain WHITE LED bulb and a wall switch in a modest indoor stairwell. Start immediately with the same adult hand switching the bulb ON: it works normally and gives off cool WHITE light. The hand switches it OFF; it goes dark normally. Then the hand switches it ON a SECOND time. This time, the bulb gives one sharp WHITE flash, makes a visibly abrupt burnout, and goes dead. A thin wisp of gray smoke rises for a moment against a little background spill, then cut to complete black. Make the sequence visually clear: ON, OFF, then ON and FAIL. Cinematic VFX only, no spreading fire, no flying glass, no injury, and no repeated flashing. No voices, sound, music, captions, logos, brands, text, or timecode. Do not use any reference footage.
+
+لقطة ٢ لفلو: الشمعة بعد الضلمة
+
+Create a silent 3-second photorealistic live-action video, vertical 9:16. Begin in complete darkness. In a tight close-up, a slim ordinary household candle lights and its small flame reveals the customer's hand and just a little of the same kind of stairwell. Hold the flame steady with gentle, natural movement, centered in frame, ready for a match cut. No dialogue, no music, no sound, no readable text, no labels, no logos, no timecode. Do not generate a light bulb or an energy label in this shot; both will be inserted in the edit.
+
 ## التعديل الأحدث: هوك الفرقعة | نسخة Flow ثانية
 
 هذا القسم مقدَّم على أي خطة سابقة للهوك. اللقطة المرفوعة سابقًا `lamp-hook-new.mp4` تظل مراجعة للنسخة الأولى؛ لا تستخدم الإطفاء العادي منها للنسخة الثانية. لا تبدأ مونتاج النسخة الثانية قبل استلام لقطة Flow الجديدة باسم `assets/new-footage/lamp-hook-pop-v2.mp4`.
