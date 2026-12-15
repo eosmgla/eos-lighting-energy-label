@@ -18,7 +18,7 @@ ENC="-c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 24"
 mkdir -p "$T/cart"
 ffmpeg -v error -y -i "$HOOK" -vf "select=between(n\,2\,48)" -vsync 0 -start_number 2 "$T/cart/%03d.png"
 ffmpeg -v error -y -i "$HOOK" -frames:v 122 -an $ENC "$T/hook.mp4"
-python3 flow_inserts.py "$R" flow98-tracks "$T/ins"
+python3 flow_inserts.py "$R" flow98-tracks "$T/ins"      # MOTION=1 in the environment switches on the motion layer
 python3 render_v3_flow.py "$R" page-capture-eos-7839.png "$T/cart" "$T/ins" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 24 -i - $ENC "$T/rest.mp4"
 printf "file '%s'\n" "$T/hook.mp4" "$T/rest.mp4" > "$T/l.txt"
 ffmpeg -v error -y -f concat -safe 0 -i "$T/l.txt" -c copy "$T/v.mp4"
@@ -53,10 +53,34 @@ sfx beep   "sin(2*PI*1320*t)*exp(-t*14)" 0.35 "volume=0.12" 37.82
 sfx sw2    "(random(0)*2-1)*exp(-t*400)+sin(2*PI*1800*t)*exp(-t*300)" 0.05 "volume=0.35" 43.33
 sfx logo   "(random(0)*2-1)*pow(sin(PI*t/0.7)\,2)" 0.7 "highpass=f=600,lowpass=f=5000,volume=0.10" 46.35
 
+if [ "${MOTION:-}" != "1" ]; then
 ins=""; refs=""; i=0
 for f in call flow crack thump sizzle sw1 swell cash0 cash sw3 box whoosh shut beep sw2 logo voA voB voC voD voE voF; do ins="$ins -i $T/$f.wav"; refs="$refs[$i:a]"; i=$((i+1)); done
 ffmpeg -v error -y $ins -filter_complex "anullsrc=r=48000:cl=stereo,atrim=0:50[z];[z]${refs}amix=inputs=$((i+1)):normalize=0:duration=first,\
 aresample=192000,alimiter=limit=0.79:level=false,aresample=48000,apad=whole_dur=50,atrim=0:50[a]" -map "[a]" -c:a pcm_s16le "$T/mix.wav"
+else
+# --- MOTION=1 (CLAUDE-V3-PREHOOK-MOTION.md): motion sfx on their own bus, ducked under the narration ---
+# a soft tick replaces each money rustle (same moment), one scan beep replaces shutter + page beep,
+# light up/down sweeps for the graphics, two light pulses for the faster meter and one softer for the slower.
+sfx tick1  "sin(2*PI*2400*t)*exp(-t*90)+0.4*sin(2*PI*1200*t)*exp(-t*60)" 0.12 "volume=0.16" 11.25
+sfx tick2  "sin(2*PI*2400*t)*exp(-t*90)+0.4*sin(2*PI*1200*t)*exp(-t*60)" 0.12 "volume=0.16" 12.55
+sfx gath   "(random(0)*2-1)*pow(sin(PI*t/0.5)\,2)" 0.5 "highpass=f=700,lowpass=f=4500,volume=0.07" 13.86
+sfx less   "(random(0)*2-1)*pow(sin(PI*t/0.45)\,2)" 0.45 "highpass=f=700,lowpass=f=4500,volume=0.06" 23.08
+sfx mtr    "(random(0)*2-1)*pow(sin(PI*t/0.45)\,2)" 0.45 "highpass=f=700,lowpass=f=4500,volume=0.06" 30.48
+sfx p1     "sin(2*PI*660*t)*exp(-t*28)" 0.2 "volume=0.10" 32.05
+sfx p2     "sin(2*PI*660*t)*exp(-t*28)" 0.2 "volume=0.10" 32.45
+sfx p3     "sin(2*PI*440*t)*exp(-t*22)" 0.25 "volume=0.06" 32.95
+sfx sbeep  "sin(2*PI*1320*t)*exp(-t*14)" 0.3 "volume=0.12" 36.99
+ins=""; i=0; B=""; V=""; M=""
+for f in call flow crack thump sizzle sw1 swell sw3 box whoosh sw2 logo; do ins="$ins -i $T/$f.wav"; B="$B[$i:a]"; i=$((i+1)); done; nb=$i
+for f in voA voB voC voD voE voF; do ins="$ins -i $T/$f.wav"; V="$V[$i:a]"; i=$((i+1)); done
+for f in tick1 tick2 gath less mtr p1 p2 p3 sbeep; do ins="$ins -i $T/$f.wav"; M="$M[$i:a]"; i=$((i+1)); done
+ffmpeg -v error -y $ins -filter_complex "anullsrc=r=48000:cl=stereo,atrim=0:50[z];[z]${B}amix=inputs=$((nb+1)):normalize=0:duration=first[b];\
+${V}amix=inputs=6:normalize=0:duration=longest,apad=whole_dur=50,asplit[v][key];\
+${M}amix=inputs=9:normalize=0:duration=longest,apad=whole_dur=50[m];[m][key]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=300[md];\
+[b][v][md]amix=inputs=3:normalize=0:duration=first,\
+aresample=192000,alimiter=limit=0.79:level=false,aresample=48000,apad=whole_dur=50,atrim=0:50[a]" -map "[a]" -c:a pcm_s16le "$T/mix.wav"
+fi
 
 ffmpeg -v error -y -i "$T/v.mp4" -i "$T/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -t 50 -movflags +faststart "$OUT"
 rm -rf "$T"

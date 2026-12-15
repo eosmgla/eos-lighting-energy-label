@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 R=../..
 PRE=$R/assets/new-footage/pre-hook-chase-90.mp4
-OUT=lamp-awareness-v3-prehook.mp4
+OUT=${OUT_PRE:-lamp-awareness-v3-prehook.mp4}
 T=$(mktemp -d)
 # the 50 s edit is rebuilt here (same sources, current on-screen text style) without touching the committed V3 flow file
 MAIN=$T/main50.mp4; OUT="$MAIN" ./build-v3-flow.sh

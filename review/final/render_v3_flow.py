@@ -305,7 +305,7 @@ def page_insert(t):
         m = Image.new("L", (820, 1560), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 819, 1559], 44, fill=255)
         img.paste(scr.resize(inner, Image.BICUBIC), (int(x0), int(y0)), m.resize(inner))
     # model line from the label, linked to the page's model row
-    a = ease((t - (T_BAYANAT + 1.0)) / 0.35)
+    a = ease((t - (T_BAYANAT + (0.7 if MOTION else 1.0))) / 0.35)   # motion version: on «نفس اللمبة», held ~1 s
     if a > 0:
         A = int(255 * a)
         crop = label.crop(R_MODEL).resize(((R_MODEL[2] - R_MODEL[0]) * 3, (R_MODEL[3] - R_MODEL[1]) * 3), Image.LANCZOS)
@@ -404,6 +404,122 @@ def ending(t):
     text_at(d, (qx + Q / 2, qy + Q + 70), "امسح كود الهيئة", font(46), NAVY)
     return img
 
+# ---------- motion graphics layer (MOTION=1, CLAUDE-V3-PREHOOK-MOTION.md) ----------
+# Times are on this 50 s timeline (V3 Prehook time minus 3.2917 s). Abstract icons only: no prices, values, units or
+# percentages. Every element eases in/out over 6–8 frames and sits in free picture space, clear of the subtitle zone.
+MOTION = os.environ.get("MOTION") == "1"
+FR = 1 / FPS
+def env(t, a, b, fin=7 * FR, fout=7 * FR):
+    if t < a or t >= b: return 0.0
+    return ease(min((t - a) / fin, (b - t) / fout, 1.0))
+
+def note_icon(scale=1.0):
+    """abstract banknote: rounded card, ring and two strokes — no figures."""
+    w, h = int(120 * scale), int(66 * scale); im = Image.new("RGBA", (w + 16, h + 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([10, 12, w + 10, h + 12], int(10 * scale), fill=(0, 0, 0, 70))              # soft drop shadow
+    d.rounded_rectangle([4, 4, w + 4, h + 4], int(10 * scale), fill=(222, 240, 224, 255), outline=(38, 112, 72, 255), width=max(2, int(4 * scale)))
+    cx, cy, r = 4 + w / 2, 4 + h / 2, h * 0.26
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(38, 112, 72, 255), width=max(2, int(3 * scale)))
+    for x0 in (4 + w * 0.12, 4 + w * 0.76):
+        d.line([x0, cy - h * 0.12, x0 + w * 0.12, cy - h * 0.12], fill=(38, 112, 72, 255), width=max(2, int(3 * scale)))
+        d.line([x0, cy + h * 0.12, x0 + w * 0.12, cy + h * 0.12], fill=(38, 112, 72, 255), width=max(2, int(3 * scale)))
+    return im
+NOTE = note_icon(0.88)
+
+def paste_a(img, im, xy, a, angle=0.0):
+    if a <= 0: return
+    if angle: im = im.rotate(angle, resample=Image.BICUBIC, expand=True)
+    im = im.copy(); im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
+    img.paste(im, (int(xy[0] - im.width / 2), int(xy[1] - im.height / 2)), im)
+
+def pill(img, center, text, size, a, fg=WHITE, bg=(8, 18, 32)):
+    if a <= 0: return
+    d = ImageDraw.Draw(img, "RGBA"); f = font(size); _, w_, h_ = tsize(d, text, f)
+    x, y = center
+    d.rounded_rectangle([x - w_ / 2 - 22, y - h_ / 2 - 16, x + w_ / 2 + 22, y + h_ / 2 + 18], 18, fill=bg + (int(200 * a),))
+    text_at(d, (x, y), text, f, fg + (int(255 * a),))
+
+def check_mark(d, cx, cy, r, a):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GREEN + (int(255 * a),))
+    d.line([cx - r * .45, cy + r * .02, cx - r * .1, cy + r * .38, cx + r * .5, cy - r * .35], fill=WHITE + (int(255 * a),), width=max(3, int(r * .22)))
+
+# 1) payments: one note per real hand-over, then (top shot) the same notes gather into a growing strip
+PAY = [11.25, 12.55]                 # money changes hands (pay1 src 1.0 s, pay2 src 2.33 s)
+STRIP_ADD = [14.80, 15.70]           # the strip keeps growing on «احسب اللي دفعته كله»
+T_GATHER, T_STRIP_OUT = 13.91, 18.20
+def strip_pos(i): return (840 - i * 135, 1388)
+def payments(img, t):
+    if not (PAY[0] <= t < T_STRIP_OUT): return
+    if t < T_GATHER:
+        for i, t0 in enumerate(PAY):
+            if t >= t0:
+                u = eout((t - t0) / (7 * FR)); a = env(t, t0, T_GATHER + 1, 7 * FR, 1)
+                paste_a(img, NOTE, (470 + i * 150, lerp(250, 300, u)), a, angle=(-4 if i else 4))
+        return
+    g = eout((t - T_GATHER) / 0.42); out = env(t, T_GATHER - 1, T_STRIP_OUT, 1, 8 * FR)
+    for i in range(2):
+        x0, y0 = 470 + i * 150, 300; x1, y1 = strip_pos(i)
+        paste_a(img, NOTE, (lerp(x0, x1, g), lerp(y0, y1, g)), out, angle=(-4 if i else 4))
+    for j, t0 in enumerate(STRIP_ADD):
+        if t >= t0:
+            u = eout((t - t0) / (7 * FR)); x1, y1 = strip_pos(2 + j)
+            paste_a(img, NOTE, (x1, lerp(y1 - 40, y1, u)), out * ease((t - t0) / (6 * FR)), angle=(4 if j % 2 == 0 else -4))
+    pill(img, (900, 1306), "دفعات متكررة", 36, out * env(t, 14.30, T_STRIP_OUT + 1, 7 * FR, 1))
+
+# 2) desk lamp on: fewer changes — a replacement-cycle icon with a short check (no counts, no prices)
+def cycle_icon(d, cx, cy, r, a):
+    A = int(255 * a); col = AMBER + (A,)
+    for st in (200, 20):
+        d.arc([cx - r, cy - r, cx + r, cy + r], st, st + 130, fill=col, width=9)
+    for ang in (330, 150):           # arrow heads at the arc ends
+        rad = math.radians(ang); x, y = cx + r * math.cos(rad), cy + r * math.sin(rad)
+        tx, ty = -math.sin(rad), math.cos(rad)
+        d.polygon([(x + tx * 22, y + ty * 22), (x - 16 * math.cos(rad) - tx * 4, y - 16 * math.sin(rad) - ty * 4),
+                   (x + 16 * math.cos(rad) - tx * 4, y + 16 * math.sin(rad) - ty * 4)], fill=col)
+    # a small bulb in the middle
+    d.ellipse([cx - 18, cy - 24, cx + 18, cy + 12], fill=(255, 236, 170, A)); d.rectangle([cx - 9, cy + 10, cx + 9, cy + 24], fill=(200, 200, 205, A))
+LESS_IN, LESS_OUT, LESS_CHECK = 23.15, 24.80, 23.50
+def fewer_changes(img, t):
+    a = env(t, LESS_IN, LESS_OUT, 7 * FR, 8 * FR)
+    if a <= 0: return
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([60, 170, 470, 340], 30, fill=(8, 18, 32, int(190 * a)))
+    cycle_icon(d, 140, 255, 50, a)
+    text_at(d, (320, 255), "تغيير أقل", font(48), WHITE + (int(255 * a),))
+    c = ease((t - LESS_CHECK) / (6 * FR))
+    if c > 0: check_mark(d, 205, 210, 22 * (0.6 + 0.4 * c), a * c)
+
+# 3) same light, less consumption: two illustrative meters from the same start, no values or units
+M_IN, M_GROW, M_FULL, M_OUT = 30.55, 31.70, 33.10, 34.25
+def meters(img, t):
+    a = env(t, M_IN, M_OUT, 7 * FR, 8 * FR)
+    if a <= 0: return
+    A = int(255 * a); d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([470, 80, 1040, 520], 34, fill=(8, 18, 32, int(195 * a)))
+    g = ease((t - M_GROW) / (M_FULL - M_GROW))
+    for cx, rate, lab in ((890, 1.0, "استهلاك أعلى"), (620, 0.45, "استهلاك أقل")):
+        # identical bulbs, identical glow: same light
+        glow = radial(150, (255, 226, 150), int(150 * a), 22); img.paste(glow, (cx - 75, 70), glow)
+        d = ImageDraw.Draw(img, "RGBA")
+        d.ellipse([cx - 26, 108, cx + 26, 160], fill=(255, 240, 190, A)); d.rectangle([cx - 13, 158, cx + 13, 178], fill=(205, 205, 210, A))
+        x0, x1, yb, yt = cx - 32, cx + 32, 400, 205
+        d.rounded_rectangle([x0, yt, x1, yb], 14, fill=(255, 255, 255, int(40 * a)), outline=(255, 255, 255, int(110 * a)), width=2)
+        hgt = (yb - yt - 8) * rate * g
+        if hgt > 2:
+            col = (232, 96, 60) if rate > 0.9 else (60, 190, 110)
+            d.rounded_rectangle([x0 + 4, yb - 4 - hgt, x1 - 4, yb - 4], 10, fill=col + (A,))
+        text_at(d, (cx, 436), lab, font(34), WHITE + (A,))
+    text_at(d, (755, 488), "مقارنة توضيحية", font(26), (200, 210, 225, int(220 * a)))
+
+# 4) model match on the EOS page (the check already exists): name what it confirms
+def model_match_label(img, t):
+    a = env(t, T_BAYANAT + 0.85, S_PAGE[1] + 1, 7 * FR, 1)
+    if a > 0: pill(img, (540, 236), "مطابقة الموديل", 36, a, fg=WHITE, bg=(22, 120, 66))
+
+def motion(img, t):
+    payments(img, t); fewer_changes(img, t); meters(img, t)
+    if S_PAGE[0] <= t < S_PAGE[1]: model_match_label(img, t)
+
 # ---------- overlays ----------
 def draw_sub(img, text):
     d = ImageDraw.Draw(img, "RGBA"); f = font(46)
@@ -426,6 +542,7 @@ def frame(t):
     elif S_PAGE[0] <= t < S_PAGE[1]: img = page_insert(t)
     elif t >= S_END[0]: img = ending(t)
     else: img = flow(t)
+    if MOTION: motion(img, t)
     for a, b, txt in TITLES:
         if a <= t < b: draw_title(img, t, a, b, txt)
     s = next((tx for a, b, tx in SUBS if a <= t < b), None)
