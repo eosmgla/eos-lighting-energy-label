@@ -110,22 +110,6 @@ def stick(img, quad, face, label=LABEL, alpha=1.0, screen=False):
     a = cv2.GaussianBlur(a, (3, 3), 0)[..., None]
     return (img.astype(np.float32) * (1 - a) + np.clip(lab, 0, 255) * a).astype(np.uint8)
 
-# MOTION=1: review variant with motion graphics (CLAUDE-V3-PREHOOK-MOTION.md): a short edge flash around the
-# label in the close-up, and the yellow scan frame locking on the code once with a single light pulse.
-MOTION = os.environ.get("MOTION") == "1"
-
-def _env(k, a, b, fin=6, fout=7):
-    """0..1 envelope for output frame k over [a, b) with fin / fout frame ramps."""
-    if k < a or k >= b: return 0.0
-    u = min(1.0, (k - a + 1) / fin, (b - k) / fout); return u * u * (3 - 2 * u)
-
-def glow_outline(img, quad, color, alpha, width=5, blur=9, grow=1.0):
-    c = quad.mean(0); q = (quad - c) * grow + c
-    layer = np.zeros_like(img); cv2.polylines(layer, [np.int32(q)], True, color, width, cv2.LINE_AA)
-    soft = cv2.GaussianBlur(layer, (0, 0), blur)
-    out = img.astype(np.float32) + (soft.astype(np.float32) * 1.6 + layer.astype(np.float32) * 0.8) * alpha
-    return np.clip(out, 0, 255).astype(np.uint8)
-
 # label placement on the face (face uv) and relative to the printed square (square uv)
 FACE_UV = (0.165, 0.835, 0.04, 0.96)
 SQ_UV = (-0.10, 1.10, -0.445, 1.955)
@@ -172,11 +156,7 @@ def hold(fr, p, k, n):
     z = 2.05 + 0.35 * (k / max(1, n - 1))      # slow push-in so the label reads when it is named
     img, tf = upscale(fr, (c[0], c[1] + 18, z))
     lq = uv_quad(q, *FACE_UV)
-    img = stick(img, to_out(lq, tf), to_out(q, tf))
-    if MOTION:   # edge flash around the label as it is named (under 1 s), label itself left uncovered
-        a = _env(k, 3, 22)
-        if a > 0: img = glow_outline(img, to_out(lq, tf), (205, 235, 255), 0.75 * a, width=4, blur=10, grow=1.035)
-    return img
+    return stick(img, to_out(lq, tf), to_out(q, tf))
 
 def scan(fr, p, k, n):
     img, tf = upscale(fr)
@@ -202,18 +182,8 @@ def scan(fr, p, k, n):
         if p >= t_hit:
             qr = uv_quad(fp, FACE_UV[0] + (FACE_UV[1] - FACE_UV[0]) * 360 / LW, FACE_UV[0] + (FACE_UV[1] - FACE_UV[0]) * 502 / LW,
                          FACE_UV[2] + (FACE_UV[3] - FACE_UV[2]) * 36 / LH, FACE_UV[2] + (FACE_UV[3] - FACE_UV[2]) * 175 / LH)
-            qo = to_out(qr, tf); c = qo.mean(0)
-            if not MOTION:
-                qo = (qo - c) * 1.25 + c
-                cv2.polylines(img, [np.int32(qo)], True, (40, 210, 255), 3, cv2.LINE_AA)
-            else:   # the frame closes in on the code once (~7 frames), one soft light pulse, then holds still
-                u = min(1.0, (p - t_hit) / 5.0); e = u * u * (3 - 2 * u)
-                q1 = (qo - c) * (1.25 + 0.55 * (1 - e)) + c
-                lay = img.copy(); cv2.polylines(lay, [np.int32(q1)], True, (40, 210, 255), 3, cv2.LINE_AA)
-                img = cv2.addWeighted(lay, e, img, 1 - e, 0)
-                pu = (p - t_hit - 4.0) / 6.0
-                if 0 <= pu <= 1:
-                    img = glow_outline(img, (qo - c) * (1.25 + 0.25 * pu) + c, (60, 215, 255), 0.55 * (1 - pu) * min(1, pu * 4), width=3, blur=6)
+            qo = to_out(qr, tf); c = qo.mean(0); qo = (qo - c) * 1.25 + c
+            cv2.polylines(img, [np.int32(qo)], True, (40, 210, 255), 3, cv2.LINE_AA)
     return img
 
 if __name__ == "__main__":
